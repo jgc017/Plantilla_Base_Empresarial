@@ -76,6 +76,7 @@ namespace Plantilla_Base.Business.Services.SistemaConfig
                     FaviconUrl = favicon,
                     LoginBackgroundUrl = loginBackground,
                     Vigente = 1,
+                    Motivo_Actualiza = model.Motivo_Actualiza.Trim(),
                     Id_Usuario_Creacion = audit.UserId,
                     Fecha_Creacion = DateTime.UtcNow,
                     Maquina_Creacion = audit.Machine
@@ -88,6 +89,7 @@ namespace Plantilla_Base.Business.Services.SistemaConfig
                 config.LogoUrl = logo;
                 config.FaviconUrl = favicon;
                 config.LoginBackgroundUrl = loginBackground;
+                config.Motivo_Actualiza = model.Motivo_Actualiza.Trim();
                 config.Id_Usuario_Modifica = audit.UserId;
                 config.Fecha_Modifica = DateTime.UtcNow;
                 config.Maquina_Modifica = audit.Machine;

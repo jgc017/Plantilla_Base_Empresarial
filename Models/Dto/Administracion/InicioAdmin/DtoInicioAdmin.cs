@@ -5,10 +5,17 @@ namespace Plantilla_Base.Models.Dto.Administracion.InicioAdmin
     // Constantes de tipos de contenido administrables para el inicio publico.
     public static class DtoInicioContenidoTipos
     {
+        public const int IdDominioTipoContenidoInicio = 10;
+        public const int IdSlider = 11;
+        public const int IdContacto = 12;
+        public const int IdAcerca = 13;
+        public const int IdNoticias = 14;
+        public const int IdPublicaciones = 15;
+
         public const string Slider = "Slider";
-        public const string Acerca = "Acerca";
-        public const string Noticia = "Noticia";
-        public const string Publicacion = "Publicacion";
+        public const string Acerca = "Acerca de Nosotros";
+        public const string Noticia = "Noticias";
+        public const string Publicacion = "Publicaciones";
         public const string Contacto = "Contacto";
         public const string PoliticaPrivacidad = "PoliticaPrivacidad";
 
@@ -21,6 +28,32 @@ namespace Plantilla_Base.Models.Dto.Administracion.InicioAdmin
             Contacto,
             PoliticaPrivacidad
         };
+
+        public static string[] ObtenerAlias(string tipoCanonico)
+        {
+            var clave = (tipoCanonico ?? string.Empty).Trim().ToLowerInvariant();
+            return clave switch
+            {
+                "slider" => new[] { "slider" },
+                "acerca" or "acerca de nosotros" => new[] { "acerca de nosotros", "acerca" },
+                "noticia" or "noticias" => new[] { "noticias", "noticia" },
+                "publicacion" or "publicaciones" => new[] { "publicaciones", "publicacion" },
+                "contacto" => new[] { "contacto" },
+                "politicaprivacidad" or "politicas de privacidad" or "políticas de privacidad" => new[] { "politicaprivacidad", "politicas de privacidad", "políticas de privacidad" },
+                _ => new[] { clave }
+            };
+        }
+
+        public static bool EsTipo(string? valor, string tipoCanonico)
+        {
+            if (string.IsNullOrWhiteSpace(valor))
+            {
+                return false;
+            }
+
+            var normalizado = valor.Trim().ToLowerInvariant();
+            return ObtenerAlias(tipoCanonico).Contains(normalizado);
+        }
     }
 
     // DTO recibido por POST /api/InicioAdminApi/P_InsInicioContenido.
@@ -63,7 +96,7 @@ namespace Plantilla_Base.Models.Dto.Administracion.InicioAdmin
     {
         [Range(0, 1)]
         public short Vigente { get; set; } = 1;
-        [Required(ErrorMessage = "El motivo de actualizaci�n es obligatorio")]
+        [Required(ErrorMessage = "El motivo de actualización es obligatorio")]
         [StringLength(4000, MinimumLength = 10, ErrorMessage = "El motivo debe tener al menos 10 caracteres")]
         public string Motivo_Actualiza { get; set; } = string.Empty;
     }

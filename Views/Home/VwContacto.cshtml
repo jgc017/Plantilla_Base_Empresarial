@@ -19,6 +19,10 @@
             @foreach (var item in Model)
             {
                 <article class="public-content-card">
+                    @if (!string.IsNullOrWhiteSpace(item.ImagenUrl))
+                    {
+                        <img class="public-content-image" src="@Url.Content(item.ImagenUrl)" alt="@item.Titulo" />
+                    }
                     <div class="public-content-body">
                         <h2>@item.Titulo</h2>
                         <p class="public-preline">@(item.Contenido ?? item.Resumen)</p>

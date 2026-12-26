@@ -545,7 +545,10 @@ namespace Plantilla_Base.Migrations
                 (9, 'Asignar', 3, 1, now(), 'MigracionInicial', 'No'),
                 (10, 'TipoContenidoInicio', 2, 1, now(), 'MigracionInicial', 'Si'),
                 (11, 'Slider', 10, 1, now(), 'MigracionInicial', 'No'),
-                (12, 'Contacto', 10, 1, now(), 'MigracionInicial', 'No') ON CONFLICT ("Id_Dominio") DO NOTHING;
+                (12, 'Contacto', 10, 1, now(), 'MigracionInicial', 'No'),
+                (13, 'Acerca de Nosotros', 10, 1, now(), 'MigracionInicial', 'No'),
+                (14, 'Noticias', 10, 1, now(), 'MigracionInicial', 'No'),
+                (15, 'Publicaciones', 10, 1, now(), 'MigracionInicial', 'No') ON CONFLICT ("Id_Dominio") DO NOTHING;
 
                 INSERT INTO "Menus" ("Id_Menu", "Descripcion", "Id_Padre", "Posicion", "Tipo", "Controlador", "Vista", "Icono", "Vigente", "Fecha_Creacion", "Maquina_Creacion") VALUES
                 (1, 'Administracion', NULL, 2, 'Modulo', NULL, NULL, 'fa-solid fa-gear', 1, now(), 'MigracionInicial'),

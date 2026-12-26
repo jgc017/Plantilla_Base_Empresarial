@@ -111,7 +111,9 @@
         <section class="public-home-section public-about-section" id="acerca">
             <div class="section-title-row">
                 <h2>Acerca de nosotros</h2>
-                <span>Institucional</span>
+                <a class="public-section-link" asp-controller="Home" asp-action="VwAcercaNosotros">
+                    Ver seccion <i class="fa-solid fa-arrow-right ms-1"></i>
+                </a>
             </div>
             <div class="public-feature-layout">
                 @if (!string.IsNullOrWhiteSpace(Model?.Acerca?.ImagenUrl))
@@ -128,7 +130,11 @@
                     </p>
                     @if (Model?.Acerca != null)
                     {
-                        <a class="public-inline-link" asp-controller="Home" asp-action="VwAcercaNosotros">Ver mas</a>
+                        <div class="public-item-actions">
+                            <a class="public-inline-link" asp-controller="Home" asp-action="VwContenidoDetalle" asp-route-id="@Model.Acerca.Id_InicioContenido">
+                                @(string.IsNullOrWhiteSpace(Model.Acerca.TextoBoton) ? "Leer completo" : Model.Acerca.TextoBoton)
+                            </a>
+                        </div>
                     }
                 </div>
             </div>
@@ -138,7 +144,9 @@
             <article class="public-home-section" id="noticias">
                 <div class="section-title-row">
                     <h2>Noticias</h2>
-                    <span>Publico</span>
+                    <a class="public-section-link" asp-controller="Home" asp-action="VwNoticias">
+                        Ver todas las noticias <i class="fa-solid fa-arrow-right ms-1"></i>
+                    </a>
                 </div>
 
                 <div class="public-news-list">
@@ -149,11 +157,19 @@
                             <article class="public-news-item">
                                 @if (!string.IsNullOrWhiteSpace(item.ImagenUrl))
                                 {
-                                    <img class="public-list-thumb" src="@Url.Content(item.ImagenUrl)" alt="@item.Titulo" />
+                                    <a class="public-news-thumb-link" asp-controller="Home" asp-action="VwContenidoDetalle" asp-route-id="@item.Id_InicioContenido">
+                                        <img class="public-list-thumb" src="@Url.Content(item.ImagenUrl)" alt="@item.Titulo" />
+                                    </a>
                                 }
-                                <small>Noticia</small>
+                                <small>@item.TipoContenido</small>
                                 <h3><a asp-controller="Home" asp-action="VwContenidoDetalle" asp-route-id="@item.Id_InicioContenido">@item.Titulo</a></h3>
                                 <p>@(item.Resumen ?? "")</p>
+                                <div class="public-item-actions">
+                                    <a class="public-inline-link public-inline-link-sm" asp-controller="Home" asp-action="VwContenidoDetalle" asp-route-id="@item.Id_InicioContenido">
+                                        @(string.IsNullOrWhiteSpace(item.TextoBoton) ? "Leer noticia completa" : item.TextoBoton)
+                                        <i class="fa-solid fa-arrow-right ms-1"></i>
+                                    </a>
+                                </div>
                             </article>
                         }
                     }
@@ -171,7 +187,9 @@
             <aside class="public-home-section" id="publicaciones">
                 <div class="section-title-row">
                     <h2>Publicaciones</h2>
-                    <span>Admin</span>
+                    <a class="public-section-link" asp-controller="Home" asp-action="VwPublicaciones">
+                        Ver todas <i class="fa-solid fa-arrow-right ms-1"></i>
+                    </a>
                 </div>
 
                 <div class="public-publication-list">
@@ -188,13 +206,20 @@
                                 {
                                     <i class="fa-solid fa-file-lines"></i>
                                 }
-                                <span>@item.Titulo</span>
+                                <span class="public-publication-copy">
+                                    <strong>@item.Titulo</strong>
+                                    @if (!string.IsNullOrWhiteSpace(item.Resumen))
+                                    {
+                                        <small>@item.Resumen</small>
+                                    }
+                                </span>
+                                <i class="fa-solid fa-chevron-right ms-auto"></i>
                             </a>
                         }
                     }
                     else
                     {
-                        <a href="#" aria-disabled="true">
+                        <a asp-controller="Home" asp-action="VwPublicaciones">
                             <i class="fa-solid fa-bullhorn"></i>
                             <span>Publicaciones institucionales</span>
                         </a>
@@ -206,11 +231,42 @@
         <section class="public-home-section public-contact-section" id="contacto">
             <div class="section-title-row">
                 <h2>Contacto</h2>
-                <span>Soporte</span>
+                <a class="public-section-link" asp-controller="Home" asp-action="VwContacto">
+                    Ver pagina de contacto <i class="fa-solid fa-arrow-right ms-1"></i>
+                </a>
             </div>
-            <p>
-                @(Model?.Contacto?.Resumen ?? Model?.Contacto?.Contenido ?? "Para solicitar acceso, reportar novedades o pedir soporte, comunicate con el administrador del sistema. Los usuarios registrados recibiran sus credenciales iniciales por correo electronico.")
-            </p>
+            <div class="public-feature-layout">
+                @if (!string.IsNullOrWhiteSpace(Model?.Contacto?.ImagenUrl))
+                {
+                    <img class="public-feature-image" src="@Url.Content(Model.Contacto.ImagenUrl)" alt="@Model.Contacto.Titulo" />
+                }
+                <div>
+                    @if (!string.IsNullOrWhiteSpace(Model?.Contacto?.Titulo))
+                    {
+                        <h3>@Model.Contacto.Titulo</h3>
+                    }
+                    <p>
+                        @(Model?.Contacto?.Resumen ?? Model?.Contacto?.Contenido ?? "Para solicitar acceso, reportar novedades o pedir soporte, comunicate con el administrador del sistema. Los usuarios registrados recibiran sus credenciales iniciales por correo electronico.")
+                    </p>
+                    @if (Model?.Contacto != null)
+                    {
+                        <div class="public-item-actions">
+                            @if (!string.IsNullOrWhiteSpace(Model.Contacto.EnlaceUrl))
+                            {
+                                <a class="public-inline-link" href="@Model.Contacto.EnlaceUrl">
+                                    @(string.IsNullOrWhiteSpace(Model.Contacto.TextoBoton) ? "Abrir enlace" : Model.Contacto.TextoBoton)
+                                </a>
+                            }
+                            else if (!string.IsNullOrWhiteSpace(Model.Contacto.TextoBoton))
+                            {
+                                <a class="public-inline-link" asp-controller="Home" asp-action="VwContenidoDetalle" asp-route-id="@Model.Contacto.Id_InicioContenido">
+                                    @Model.Contacto.TextoBoton
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
         </section>
     </div>
 </section>

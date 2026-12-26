@@ -7,25 +7,38 @@
 <section class="public-home public-page-shell">
     <partial name="_PublicHomeNav" />
 
+    <div class="public-detail-nav">
+        <a class="public-inline-link public-inline-link-secondary" asp-controller="Home" asp-action="VwIndex">
+            <i class="fa-solid fa-house me-2"></i> Ir al Inicio
+        </a>
+    </div>
+
     <article class="public-detail">
         <span class="public-home-kicker">@Model.TipoContenido</span>
         <h1>@Model.Titulo</h1>
+        <small class="public-detail-date">Publicado: @Model.Fecha_Creacion.ToLocalTime().ToString("dd/MM/yyyy")</small>
 
-        @if (!string.IsNullOrWhiteSpace(Model.ImagenUrl))
-        {
-            <img class="public-detail-image" src="@Url.Content(Model.ImagenUrl)" alt="@Model.Titulo" />
-        }
+        <div class="public-detail-layout">
+            @if (!string.IsNullOrWhiteSpace(Model.ImagenUrl))
+            {
+                <div class="public-detail-media">
+                    <img class="public-detail-image" src="@Url.Content(Model.ImagenUrl)" alt="@Model.Titulo" />
+                </div>
+            }
 
-        @if (!string.IsNullOrWhiteSpace(Model.Resumen))
-        {
-            <p class="public-detail-summary">@Model.Resumen</p>
-        }
+            <div class="public-detail-body">
+                @if (!string.IsNullOrWhiteSpace(Model.Resumen))
+                {
+                    <p class="public-detail-summary">@Model.Resumen</p>
+                }
 
-        <div class="public-preline">@Model.Contenido</div>
+                <div class="public-preline">@Model.Contenido</div>
 
-        @if (!string.IsNullOrWhiteSpace(Model.EnlaceUrl))
-        {
-            <a class="btn btn-primary mt-4" href="@Model.EnlaceUrl">@(Model.TextoBoton ?? "Abrir enlace")</a>
-        }
+                @if (!string.IsNullOrWhiteSpace(Model.EnlaceUrl))
+                {
+                    <a class="btn btn-primary mt-4" href="@Model.EnlaceUrl">@(Model.TextoBoton ?? "Abrir enlace")</a>
+                }
+            </div>
+        </div>
     </article>
 </section>

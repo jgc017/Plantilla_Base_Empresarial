@@ -1,6 +1,6 @@
 // Obtiene el token antifalsificacion generado en VwInicioAdmin.cshtml.
 let tablaInicioContenidos;
-const TipoContenidoSlider = 14;
+const TipoContenidoSlider = 11;
 
 function getCsrfToken() {
     return document.getElementById("csrfToken")?.value || "";
@@ -180,31 +180,40 @@ function P_UdpInicioContenido() {
     const payload = obtenerPayloadModal();
     if (!payload) return;
 
-    subirImagenSiPendiente("fileImagenInicioModal", "ImagenInicioModal", "previewImagenInicioModal", "ddlTipoContenidoModal")
-        .then(imagenLista => {
-            if (!imagenLista) return null;
+    mostrarConfirmacionConMotivo(
+        "Confirmar actualizacion",
+        "Indique el motivo de esta actualizacion (Min. 10 caracteres).",
+        (confirmado, motivo) => {
+            if (!confirmado) return;
 
-            payload.imagenUrl = valorCampo("ImagenInicioModal");
-            return mostrarConfirmacionConMotivo("Confirmar actualizacion", "Indique el motivo de esta actualizacion (Min. 10 caracteres).", (confirmado, motivo) => {
-        if (!confirmado) return;
-        payload.Motivo_Actualiza = motivo;
-        secureFetch(`/api/InicioAdminApi/P_UdpInicioContenido/${idInicioContenido}`, { method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload) });
-        })
-        .then(response => response ? parseJsonResponse(response) : null)
-        .then(data => {
-            if (!data) return;
+            subirImagenSiPendiente("fileImagenInicioModal", "ImagenInicioModal", "previewImagenInicioModal", "ddlTipoContenidoModal")
+                .then(imagenLista => {
+                    if (!imagenLista) return null;
 
-            if (data.ok) {
-                cerrarModalInicioContenido();
-                mostrarAlerta("exito", "Actualizado", data.mensaje);
-                F_GetInicioContenidosList();
-            } else {
-                mostrarAlerta("error", "Error", data.mensaje);
-            }
-        })
-        .catch(() => mostrarAlerta("advertencia", "Error inesperado", "No se pudo actualizar el contenido."));
+                    payload.imagenUrl = valorCampo("ImagenInicioModal");
+                    payload.Motivo_Actualiza = motivo;
+
+                    return secureFetch(`/api/InicioAdminApi/P_UdpInicioContenido/${idInicioContenido}`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                })
+                .then(response => response ? parseJsonResponse(response) : null)
+                .then(data => {
+                    if (!data) return;
+
+                    if (data.ok) {
+                        cerrarModalInicioContenido();
+                        mostrarAlerta("exito", "Actualizado", data.mensaje);
+                        F_GetInicioContenidosList();
+                    } else {
+                        mostrarAlerta("error", "Error", data.mensaje);
+                    }
+                })
+                .catch(() => mostrarAlerta("advertencia", "Error inesperado", "No se pudo actualizar el contenido."));
+        }
+    );
 }
 
 // P_DeleteInicioContenido: confirma y ejecuta baja logica.
@@ -231,7 +240,6 @@ function P_DeleteInicioContenido(idInicioContenido) {
                 .catch(() => mostrarAlerta("advertencia", "Error inesperado", "No se pudo eliminar el contenido."));
         }
     );
-    });
 }
 
 // P_UploadImagenInicio: sube una imagen al servidor y coloca su ruta publica en el formulario.
@@ -344,7 +352,8 @@ function valorCampo(id) {
 function configurarCamposPorTipoContenido(idSelect, idContenido) {
     const select = document.getElementById(idSelect);
     const contenido = document.getElementById(idContenido);
-    const esSlider = Number(select?.value || 0) === TipoContenidoSlider;
+    const textoSeleccionado = select ? obtenerTextoSeleccionado(select).toLowerCase() : "";
+    const esSlider = Number(select?.value || 0) === TipoContenidoSlider || textoSeleccionado === "slider";
 
     if (!contenido) return;
 
@@ -366,7 +375,16 @@ function obtenerTextoSeleccionado(select) {
 function seleccionarDropdownPorTexto(idSelect, texto) {
     const select = document.getElementById(idSelect);
     const textoNormalizado = texto.trim().toLowerCase();
-    const option = Array.from(select.options).find(item => item.text.trim().toLowerCase() === textoNormalizado);
+    const aliasMapa = {
+        "acerca": ["acerca de nosotros", "acerca"],
+        "acerca de nosotros": ["acerca de nosotros", "acerca"],
+        "noticia": ["noticias", "noticia"],
+        "noticias": ["noticias", "noticia"],
+        "publicacion": ["publicaciones", "publicacion"],
+        "publicaciones": ["publicaciones", "publicacion"]
+    };
+    const candidatos = aliasMapa[textoNormalizado] || [textoNormalizado];
+    const option = Array.from(select.options).find(item => candidatos.includes(item.text.trim().toLowerCase()));
     select.value = option?.value || "";
 }
 

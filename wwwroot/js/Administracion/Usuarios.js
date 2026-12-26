@@ -455,10 +455,8 @@ function P_UdpUsuarioRoles() {
         (confirmado) => {
             if (!confirmado) return;
 
-            mostrarConfirmacionConMotivo("Confirmar actualizacion", "Indique el motivo de esta actualizacion (Min. 10 caracteres).", (confirmado, motivo) => {
-        if (!confirmado) return;
-        usuarioActualizado.Motivo_Actualiza = motivo;
-        secureFetch(`/api/RolesUserApi/asignar/${idUsuario}`, { method: "PUT",
+            secureFetch(`/api/RolesUserApi/asignar/${idUsuario}`, {
+                method: "PUT",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ roleIds: rolesSeleccionados })
             })
@@ -530,7 +528,6 @@ function P_UdpUsuario() {
         .catch(() => {
             mostrarAlerta("advertencia", "Error inesperado", "No se pudo guardar el usuario.");
         });
-    });
 }
 
 // P_RestaurarContrasenaSolicitud: atiende la solicitud manual y deja una

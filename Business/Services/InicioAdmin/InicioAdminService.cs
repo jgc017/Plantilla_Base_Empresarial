@@ -12,8 +12,7 @@ namespace Plantilla_Base.Business.Services.InicioAdmin
     // Servicio que administra el contenido visible en el inicio publico y sus paginas.
     public class InicioAdminService : IInicioAdmin
     {
-        private const int DominioTipoContenidoInicio = 13;
-        private const string TipoContenidoSlider = "Slider";
+        private const int DominioTipoContenidoInicio = DtoInicioContenidoTipos.IdDominioTipoContenidoInicio;
         private const string DominioRaiz = "SIN DATOS";
         private readonly AppDbContext _context;
         private readonly ILogger<InicioAdminService> _logger;
@@ -136,7 +135,7 @@ namespace Plantilla_Base.Business.Services.InicioAdmin
         // P_DeleteInicioContenido: realiza baja logica del contenido.
         public async Task<ServiceResult> P_DeleteInicioContenido(int idInicioContenido, string motivoElimina, AuditContext audit)
         {
-            if (string.IsNullOrWhiteSpace(motivoElimina)) return ServiceResult.Fail(StatusCodes.Status400BadRequest, "El motivo de eliminación es obligatorio.");
+            if (string.IsNullOrWhiteSpace(motivoElimina)) return ServiceResult.Fail(StatusCodes.Status400BadRequest, "El motivo de eliminaciÃ³n es obligatorio.");
             var contenido = await _context.InicioContenidos.FindAsync(idInicioContenido);
             if (contenido == null)
             {
@@ -172,31 +171,31 @@ namespace Plantilla_Base.Business.Services.InicioAdmin
             return new DtoInicioPublico
             {
                 Slider = visibles
-                    .Where(i => i.TipoContenido == DtoInicioContenidoTipos.Slider && i.MostrarEnInicio == 1)
+                    .Where(i => DtoInicioContenidoTipos.EsTipo(i.TipoContenido, DtoInicioContenidoTipos.Slider) && i.MostrarEnInicio == 1)
                     .OrderBy(i => i.Orden)
                     .Select(MapItem)
                     .ToList(),
                 Noticias = visibles
-                    .Where(i => i.TipoContenido == DtoInicioContenidoTipos.Noticia && i.MostrarEnInicio == 1)
+                    .Where(i => DtoInicioContenidoTipos.EsTipo(i.TipoContenido, DtoInicioContenidoTipos.Noticia) && i.MostrarEnInicio == 1)
                     .OrderBy(i => i.Orden)
                     .ThenByDescending(i => i.Fecha_Creacion)
                     .Take(4)
                     .Select(MapItem)
                     .ToList(),
                 Publicaciones = visibles
-                    .Where(i => i.TipoContenido == DtoInicioContenidoTipos.Publicacion && i.MostrarEnInicio == 1)
+                    .Where(i => DtoInicioContenidoTipos.EsTipo(i.TipoContenido, DtoInicioContenidoTipos.Publicacion) && i.MostrarEnInicio == 1)
                     .OrderBy(i => i.Orden)
                     .ThenByDescending(i => i.Fecha_Creacion)
                     .Take(4)
                     .Select(MapItem)
                     .ToList(),
                 Acerca = visibles
-                    .Where(i => i.TipoContenido == DtoInicioContenidoTipos.Acerca && i.MostrarEnInicio == 1)
+                    .Where(i => DtoInicioContenidoTipos.EsTipo(i.TipoContenido, DtoInicioContenidoTipos.Acerca) && i.MostrarEnInicio == 1)
                     .OrderBy(i => i.Orden)
                     .Select(MapItem)
                     .FirstOrDefault(),
                 Contacto = visibles
-                    .Where(i => i.TipoContenido == DtoInicioContenidoTipos.Contacto && i.MostrarEnInicio == 1)
+                    .Where(i => DtoInicioContenidoTipos.EsTipo(i.TipoContenido, DtoInicioContenidoTipos.Contacto) && i.MostrarEnInicio == 1)
                     .OrderBy(i => i.Orden)
                     .Select(MapItem)
                     .FirstOrDefault()
@@ -206,8 +205,9 @@ namespace Plantilla_Base.Business.Services.InicioAdmin
         // F_GetContenidoPublicoPorTipo: alimenta las paginas publicas por seccion.
         public async Task<List<DtoInicioContenidoItem>> F_GetContenidoPublicoPorTipo(string tipoContenido)
         {
+            var alias = DtoInicioContenidoTipos.ObtenerAlias(tipoContenido);
             var contenidos = await ContenidosPublicos()
-                .Where(i => i.TipoContenido == tipoContenido)
+                .Where(i => alias.Contains(i.TipoContenido.ToLower()))
                 .OrderBy(i => i.Orden)
                 .ThenByDescending(i => i.Fecha_Creacion)
                 .ToListAsync();
@@ -375,9 +375,13 @@ namespace Plantilla_Base.Business.Services.InicioAdmin
             }
         }
 
+        // Slider, Noticias y Publicaciones permiten elegir varios contenidos para mostrar en inicio.
+        // Acerca de Nosotros y Contacto mantienen un unico bloque principal en inicio.
         private static bool PermiteMultiplesEnInicio(string tipoContenido)
         {
-            return string.Equals(tipoContenido, TipoContenidoSlider, StringComparison.OrdinalIgnoreCase);
+            return DtoInicioContenidoTipos.EsTipo(tipoContenido, DtoInicioContenidoTipos.Slider)
+                || DtoInicioContenidoTipos.EsTipo(tipoContenido, DtoInicioContenidoTipos.Noticia)
+                || DtoInicioContenidoTipos.EsTipo(tipoContenido, DtoInicioContenidoTipos.Publicacion);
         }
 
         private static string? NormalizarUrlLocal(string? url)

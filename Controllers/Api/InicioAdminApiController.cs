@@ -24,12 +24,12 @@ namespace Plantilla_Base.Controllers.Api
         };
 
         private const long ImagenMaximaBytes = 5 * 1024 * 1024;
-        private const int DominioTipoContenidoInicio = 10;
-        private const int TipoContenidoSlider = 11;
-        private const int SliderAnchoMinimo = 1440;
-        private const int SliderAltoMinimo = 600;
-        private const int ContenidoAnchoMinimo = 640;
-        private const int ContenidoAltoMinimo = 360;
+        private const int DominioTipoContenidoInicio = DtoInicioContenidoTipos.IdDominioTipoContenidoInicio;
+        private const int TipoContenidoSlider = DtoInicioContenidoTipos.IdSlider;
+        private const int SliderAnchoMinimo = 960;
+        private const int SliderAltoMinimo = 400;
+        private const int ContenidoAnchoMinimo = 320;
+        private const int ContenidoAltoMinimo = 200;
         private readonly IInicioAdmin _inicioAdmin;
         private readonly IGeneral _general;
         private readonly IWebHostEnvironment _environment;

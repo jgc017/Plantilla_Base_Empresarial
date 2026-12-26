@@ -330,18 +330,19 @@ function F_GetDominio(idDominio) {
 
 // P_UdpDominio: actualiza el dominio cargado en el formulario.
 function P_UdpDominio(idDominio, payload) {
-    mostrarConfirmacion(
+    mostrarConfirmacionConMotivo(
         "Actualizar dominio?",
-        "Verifica que los datos sean correctos.",
-        (confirmado) => {
+        "Verifica que los datos sean correctos. Indique el motivo de esta actualizacion (Min. 10 caracteres).",
+        (confirmado, motivo) => {
             if (!confirmado) return;
 
-            mostrarConfirmacionConMotivo("Confirmar actualizacion", "Indique el motivo de esta actualizacion (Min. 10 caracteres).", (confirmado, motivo) => {
-        if (!confirmado) return;
-        payload.Motivo_Actualiza = motivo;
-        secureFetch(`/api/DominiosApi/P_UdpDominio/${idDominio}`, { method: "PUT",
+            payload.Motivo_Actualiza = motivo;
+
+            secureFetch(`/api/DominiosApi/P_UdpDominio/${idDominio}`, {
+                method: "PUT",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload) })
+                body: JSON.stringify(payload)
+            })
                 .then(parseJsonResponse)
                 .then(data => {
                     if (!data) return;
@@ -356,7 +357,6 @@ function P_UdpDominio(idDominio, payload) {
                 .catch(() => {
                     mostrarAlerta("advertencia", "Error inesperado", "No se pudo procesar la actualizacion.");
                 });
-    });
         }
     );
 }

@@ -381,16 +381,16 @@ function guardarPermisoRol() {
         vigente: document.getElementById(`chkRolPermiso_${rol.id_Rol}`)?.checked ? 1 : 0
     }));
 
-    mostrarConfirmacion(
+    mostrarConfirmacionConMotivo(
         "Guardar permisos por rol?",
-        "Se actualizaran las asignaciones activas e inactivas para este permiso.",
-        (confirmado) => {
+        "Se actualizaran las asignaciones activas e inactivas para este permiso. Indique el motivo de esta actualizacion (Min. 10 caracteres).",
+        (confirmado, motivo) => {
             if (!confirmado) return;
 
             secureFetch(`/api/PermisosApi/P_UdpRolesPermiso/${idPermiso}`, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ roles })
+                body: JSON.stringify({ roles, Motivo_Actualiza: motivo })
             })
                 .then(parseJsonResponse)
                 .then(data => {
@@ -423,32 +423,41 @@ function P_UdpPermiso() {
         return;
     }
 
-    secureFetch(`/api/PermisosApi/P_UdpPermiso/${idPermiso}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            modulo,
-            id_Menu,
-            accion,
-            descripcion,
-            vigente: document.getElementById("chkPermisoVigente").checked ? 1 : 0
-        })
-    })
-        .then(parseJsonResponse)
-        .then(data => {
-            if (!data) return;
+    mostrarConfirmacionConMotivo(
+        "Confirmar actualizacion",
+        "Indique el motivo de esta actualizacion (Min. 10 caracteres).",
+        (confirmado, motivo) => {
+            if (!confirmado) return;
 
-            if (data.ok) {
-                cerrarModalPermiso();
-                mostrarAlerta("exito", "Actualizado", data.mensaje);
-                F_GetPermisosList();
-            } else {
-                mostrarAlerta("error", "Error", data.mensaje);
-            }
-        })
-        .catch(() => {
-            mostrarAlerta("advertencia", "Error inesperado", "No se pudo guardar el permiso.");
-        });
+            secureFetch(`/api/PermisosApi/P_UdpPermiso/${idPermiso}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    modulo,
+                    id_Menu,
+                    accion,
+                    descripcion,
+                    vigente: document.getElementById("chkPermisoVigente").checked ? 1 : 0,
+                    Motivo_Actualiza: motivo
+                })
+            })
+                .then(parseJsonResponse)
+                .then(data => {
+                    if (!data) return;
+
+                    if (data.ok) {
+                        cerrarModalPermiso();
+                        mostrarAlerta("exito", "Actualizado", data.mensaje);
+                        F_GetPermisosList();
+                    } else {
+                        mostrarAlerta("error", "Error", data.mensaje);
+                    }
+                })
+                .catch(() => {
+                    mostrarAlerta("advertencia", "Error inesperado", "No se pudo guardar el permiso.");
+                });
+        }
+    );
 }
 
 // P_DeletePermiso: confirma y ejecuta la baja logica del permiso.

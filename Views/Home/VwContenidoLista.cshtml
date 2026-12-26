@@ -1,4 +1,5 @@
-@model List<Plantilla_Base.Models.Dto.Administracion.InicioAdmin.DtoInicioContenidoItem>
+@using Plantilla_Base.Models.Dto.Administracion.InicioAdmin
+@model List<DtoInicioContenidoItem>
 
 @{
     var titulo = ViewData["Title"]?.ToString() ?? "Contenido";
@@ -18,6 +19,12 @@
         {
             @foreach (var item in Model)
             {
+                var textoLeer = !string.IsNullOrWhiteSpace(item.TextoBoton)
+                    ? item.TextoBoton
+                    : (DtoInicioContenidoTipos.EsTipo(item.TipoContenido, DtoInicioContenidoTipos.Noticia)
+                        ? "Leer noticia completa"
+                        : "Leer publicacion");
+
                 <article class="public-content-card">
                     @if (!string.IsNullOrWhiteSpace(item.ImagenUrl))
                     {
@@ -27,7 +34,7 @@
                         <small>@item.TipoContenido</small>
                         <h2>@item.Titulo</h2>
                         <p>@(item.Resumen ?? "")</p>
-                        <a asp-controller="Home" asp-action="VwContenidoDetalle" asp-route-id="@item.Id_InicioContenido">Leer publicacion</a>
+                        <a asp-controller="Home" asp-action="VwContenidoDetalle" asp-route-id="@item.Id_InicioContenido">@textoLeer</a>
                     </div>
                 </article>
             }

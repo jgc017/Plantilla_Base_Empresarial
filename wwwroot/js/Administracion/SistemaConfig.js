@@ -73,10 +73,10 @@ function F_GetSistemaVisualConfig() {
 
 // P_UdpSistemaVisualConfig: guarda las rutas actuales de logo, favicon y fondo.
 function P_UdpSistemaVisualConfig() {
-    mostrarConfirmacion(
+    mostrarConfirmacionConMotivo(
         "Guardar configuracion visual?",
-        "Los cambios se veran al recargar las paginas del sistema.",
-        (confirmado) => {
+        "Los cambios se veran al recargar las paginas del sistema. Indique el motivo de esta actualizacion (Min. 10 caracteres).",
+        (confirmado, motivo) => {
             if (!confirmado) return;
 
             subirImagenesPendientes()
@@ -86,12 +86,13 @@ function P_UdpSistemaVisualConfig() {
                     const payload = obtenerPayloadSistemaConfig();
                     if (!payload) return null;
 
-                    return mostrarConfirmacionConMotivo("Confirmar actualizacion", "Indique el motivo de esta actualizacion (Min. 10 caracteres).", (confirmado, motivo) => {
-        if (!confirmado) return;
-        payload.Motivo_Actualiza = motivo;
-        secureFetch("/api/SistemaConfigApi/P_UdpSistemaVisualConfig", { method: "PUT",
+                    payload.Motivo_Actualiza = motivo;
+
+                    return secureFetch("/api/SistemaConfigApi/P_UdpSistemaVisualConfig", {
+                        method: "PUT",
                         headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(payload) });
+                        body: JSON.stringify(payload)
+                    });
                 })
                 .then(response => response ? parseJsonResponse(response) : null)
                 .then(data => {
@@ -108,7 +109,6 @@ function P_UdpSistemaVisualConfig() {
                 .catch(() => mostrarAlerta("advertencia", "Error inesperado", "No se pudo guardar la configuracion."));
         }
     );
-    });
 }
 
 // P_UploadImagenSistema: sube la imagen seleccionada y asigna la ruta devuelta al input correspondiente.

@@ -1,5 +1,5 @@
 /*======================================================
-=                 1. SUBMENÚ LATERAL                   =
+=                 1. SUBMENÃš LATERAL                   =
 ======================================================*/
 
 let solicitudesCargaActivas = 0;
@@ -401,13 +401,73 @@ document.querySelectorAll(".submenu-toggle").forEach(btn => {
 
 document.addEventListener("DOMContentLoaded", function () {
 
+    const sidebar = document.getElementById("sidebar");
     const toggle = document.getElementById("sidebarToggle");
-    if (!toggle) return;
 
-    toggle.addEventListener("click", function () {
-        // La clase en body permite que CSS cambie el ancho del sidebar.
-        document.body.classList.toggle("sidebar-collapsed");
-    });
+    let tooltip = document.getElementById("sidebarTooltip");
+    if (sidebar && !tooltip) {
+        tooltip = document.createElement("div");
+        tooltip.id = "sidebarTooltip";
+        tooltip.className = "sidebar-tooltip";
+        tooltip.setAttribute("role", "tooltip");
+        tooltip.setAttribute("aria-hidden", "true");
+        document.body.appendChild(tooltip);
+    }
+
+    let enlaceActivoTooltip = null;
+
+    function ocultarTooltipSidebar() {
+        if (!tooltip) return;
+        enlaceActivoTooltip = null;
+        tooltip.classList.remove("is-visible");
+        tooltip.setAttribute("aria-hidden", "true");
+    }
+
+    function mostrarTooltipSidebar(link) {
+        if (!tooltip || !sidebar || !document.body.classList.contains("sidebar-collapsed")) {
+            ocultarTooltipSidebar();
+            return;
+        }
+
+        const texto = (link.getAttribute("data-tooltip") || link.querySelector(".menu-text")?.textContent || "").trim();
+        if (!texto) return;
+
+        enlaceActivoTooltip = link;
+        tooltip.textContent = texto;
+
+        const rectLink = link.getBoundingClientRect();
+        const rectSidebar = sidebar.getBoundingClientRect();
+
+        tooltip.style.left = `${Math.round(rectSidebar.right + 12)}px`;
+        tooltip.style.top = `${Math.round(rectLink.top + rectLink.height / 2)}px`;
+        tooltip.setAttribute("aria-hidden", "false");
+        tooltip.classList.add("is-visible");
+    }
+
+    if (sidebar) {
+        sidebar.querySelectorAll(".nav-link").forEach(link => {
+            link.addEventListener("mouseenter", () => mostrarTooltipSidebar(link));
+            link.addEventListener("mouseleave", () => {
+                if (enlaceActivoTooltip === link) ocultarTooltipSidebar();
+            });
+            link.addEventListener("focus", () => mostrarTooltipSidebar(link));
+            link.addEventListener("blur", () => {
+                if (enlaceActivoTooltip === link) ocultarTooltipSidebar();
+            });
+        });
+
+        sidebar.addEventListener("scroll", ocultarTooltipSidebar, { passive: true });
+        window.addEventListener("scroll", ocultarTooltipSidebar, { passive: true });
+        window.addEventListener("resize", ocultarTooltipSidebar);
+    }
+
+    if (toggle) {
+        toggle.addEventListener("click", function () {
+            // La clase en body permite que CSS cambie el ancho del sidebar.
+            document.body.classList.toggle("sidebar-collapsed");
+            ocultarTooltipSidebar();
+        });
+    }
 
 });
 
@@ -444,7 +504,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 /*======================================================
-=           4. MOSTRAR / OCULTAR CONTRASEÑA            =
+=           4. MOSTRAR / OCULTAR CONTRASEÃ‘A            =
 ======================================================*/
 
 document.querySelectorAll(".toggle-password").forEach(icon => {
@@ -464,7 +524,7 @@ document.querySelectorAll(".toggle-password").forEach(icon => {
 });
 
 /*======================================================
-=               5. VALIDACIÓN DE FORMULARIOS           =
+=               5. VALIDACIÃ“N DE FORMULARIOS           =
 ======================================================*/
 
 function mostrarError(inputId, mensaje) {
@@ -504,7 +564,7 @@ document.querySelectorAll("input").forEach(input => {
 });
 
 /*======================================================
-=     6. MENÚ DE OPCIONES (HAMBURGUESA EN TABLAS)      =
+=     6. MENÃš DE OPCIONES (HAMBURGUESA EN TABLAS)      =
 ======================================================*/
 
 document.addEventListener("click", function (e) {
@@ -515,7 +575,7 @@ document.addEventListener("click", function (e) {
     // 2. Ignorar clics dentro del CONTENIDO del modal (pero NO los botones)
     if (e.target.closest("#modalEditar .modal-content-custom")) return;
 
-    // 3. Botón hamburguesa
+    // 3. BotÃ³n hamburguesa
     const btn = e.target.closest(".action-menu");
     if (btn) {
 
@@ -530,7 +590,7 @@ document.addEventListener("click", function (e) {
         return;
     }
 
-    // 4. Cerrar menús si clic fuera
+    // 4. Cerrar menÃºs si clic fuera
     if (!e.target.closest(".dropdown-menu-custom")) {
         document.querySelectorAll(".dropdown-menu-custom").forEach(m => m.style.display = "none");
     }
@@ -570,7 +630,7 @@ function mostrarAlerta(tipo, titulo, mensaje) {
 }
 
 /*======================================================
-=               8. CONFIRMACIÓN (MODAL)                =
+=               8. CONFIRMACIÃ“N (MODAL)                =
 ======================================================*/
 
 function mostrarConfirmacion(titulo, mensaje, callback) {

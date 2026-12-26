@@ -9,13 +9,13 @@
     if (hasChildren)
     {
         <li class="nav-item mb-2 submenu">
-            <a class="nav-link d-flex align-items-center gap-2 text-light @paddingClass submenu-toggle" href="@href">
+            <a class="nav-link d-flex align-items-center gap-2 text-light @paddingClass submenu-toggle" href="@href" data-tooltip="@item.Descripcion" aria-label="@item.Descripcion">
                 <i class="@item.Icono menu-icon"></i>
                 <span class="menu-text">@item.Descripcion</span>
                 <i class="fa-solid fa-chevron-right submenu-arrow"></i>
             </a>
 
-            <ul class="submenu-items">
+            <ul class="submenu-items list-unstyled">
                 @await Html.PartialAsync("_MenuItems", item.Hijos)
             </ul>
         </li>
@@ -23,7 +23,7 @@
     else if (item.TieneRuta)
     {
         <li class="nav-item mb-2">
-            <a class="nav-link d-flex align-items-center gap-2 text-light @paddingClass" href="@href">
+            <a class="nav-link d-flex align-items-center gap-2 text-light @paddingClass" href="@href" data-tooltip="@item.Descripcion" aria-label="@item.Descripcion">
                 <i class="@item.Icono menu-icon"></i>
                 <span class="menu-text">@item.Descripcion</span>
             </a>

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Plantilla_Base.Business.Common;
 using Plantilla_Base.Business.Interfaces.General;
+using Plantilla_Base.Models.Dto.Administracion.InicioAdmin;
 using System.Security.Claims;
 
 namespace Plantilla_Base.Controllers.Administracion
@@ -11,7 +12,7 @@ namespace Plantilla_Base.Controllers.Administracion
     [Authorize]
     public class InicioAdminController : Controller
     {
-        private const int DominioTipoContenidoInicio = 10;
+        private const int DominioTipoContenidoInicio = DtoInicioContenidoTipos.IdDominioTipoContenidoInicio;
         private readonly IGeneral _general;
 
         public InicioAdminController(IGeneral general)
